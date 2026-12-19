@@ -3,8 +3,11 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const MATH = /[\d(][\d,.%²³()]*(?:\s*[+−×÷=\/]\s*[\d(][\d,.%²³()]*)+/g;
-const fmt = (s) => esc(s).replace(MATH, (m) => `<span dir="ltr" class="math">${m}</span>`);
+const fmt = (s) => esc(s).split("\n").map((l) => {
+  if (!/\d/.test(l) || !/=/.test(l)) return l;
+  const i = l.lastIndexOf("=");
+  return l.slice(0, i + 1) + l.slice(i + 1).replace(/^(\s*≈?\s*)([\d][\d,.]*%?)/, '$1<b class="res">$2</b>');
+}).join("<br>");
 const LET = ["أ", "ب", "ج", "د"];
 const EXAM = new Date("2027-01-02T08:00:00+03:00");
 const icon = (n, cls = "w-5 h-5") => (window.ICONS[n] || "").replace("<svg", `<svg class="${cls}" aria-hidden="true"`);
@@ -229,7 +232,7 @@ V.resultBind = () => { if (RUN.celebrate && !RUN.celebrated) { RUN.celebrated = 
 // ----- المقالي -----
 const essayCard = (e, st, href) => `<a href="${href}" class="press glass rounded-3xl p-4 flex items-center gap-3">
   <div class="w-11 h-11 rounded-2xl ${st?.done ? "bg-brand-600 text-white" : "bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-200"} grid place-items-center">${st?.done ? icon("check", "w-5 h-5") : icon("pen-line", "w-5 h-5")}</div>
-  <div class="flex-1"><div class="font-bold">${e.n}: ${e.title}</div><div class="text-xs text-muted mt-0.5">${pill(e.std)} ${st?.score !== undefined ? `<span class="ms-1 ltr-num">${st.score}/${e.check.length}</span>` : ""}</div></div>${icon("chevron-left", "w-5 h-5 text-muted")}</a>`;
+  <div class="flex-1"><div class="font-bold">${e.n}: ${e.title}</div><div class="text-xs text-muted mt-0.5">${e.std ? pill(e.std) : ""} ${st?.score !== undefined ? `<span class="ms-1 ltr-num">${st.score}/${e.check.length}</span>` : ""}</div></div>${icon("chevron-left", "w-5 h-5 text-muted")}</a>`;
 V.essay = () => `${h1("التمارين المقالية", "اكتب اجابتك، ثم اكشف حل الدكتور وصحح نفسك بقائمة النقاط")}
   <a href="#/method" class="press block rounded-3xl p-4 mb-4 bg-gold-50 dark:bg-gold-900/20 border border-gold-200/70 dark:border-gold-700/30"><div class="flex items-center gap-2 font-bold text-gold-800 dark:text-gold-200">${icon("lightbulb", "w-5 h-5")}قبل ما تبدأ: طريقة الحل</div><div class="text-sm mt-1 text-ink/70 dark:text-white/70">فكك المطالب، ظلل المفاتيح، ثم حكم ← سبب ← قاعدة ← معالجة</div></a>
   <div class="grid gap-3">${ESSAYS.map((e) => essayCard(e, S.essay[e.id], `#/essay/${e.id}`)).join("")}</div>
@@ -246,7 +249,7 @@ function essayBody(id, store, item, opts) {
   </div>
   <button id="reveal" class="press btn-primary w-full mb-4 ${st.open ? "hidden" : ""}">${icon("eye", "w-4 h-4")}${opts.revealLabel}</button>
   <div id="sol" class="${st.open ? "" : "hidden"}">
-    ${card(`<div class="font-bold mb-3 flex items-center gap-2">${icon("file-check", "w-5 h-5 text-brand-600")}${opts.solLabel}</div>${opts.note ? `<div class="text-xs text-muted mb-3">${opts.note}</div>` : ""}<div class="grid gap-3">${item.ans.map((a) => `<div class="leading-8 text-[15px]">${a.split("\n").map((l) => /^[0-9. ]*[A-Za-z]/.test(l) ? `<div dir="ltr" class="ltr-line">${esc(l)}</div>` : `<div>${fmt(l)}</div>`).join("")}</div>`).join("")}</div>`, "mb-4")}
+    ${card(`<div class="font-bold mb-3 flex items-center gap-2">${icon("file-check", "w-5 h-5 text-brand-600")}${opts.solLabel}</div>${opts.note ? `<div class="text-xs text-muted mb-3">${opts.note}</div>` : ""}<div class="grid gap-3">${item.ans.map((a) => `<div class="leading-8 text-[15px]">${a.split("\n").map((l) => `<div>${fmt(l)}</div>`).join("")}</div>`).join("")}</div>`, "mb-4")}
     ${card(`<div class="flex items-center justify-between mb-3"><div class="font-bold flex items-center gap-2">${icon("list-checks", "w-5 h-5 text-brand-600")}صحح نفسك</div><div class="font-display font-bold ltr-num" id="score">0/${item.check.length}</div></div>
       <div class="grid gap-2" id="checks">${item.check.map((c, i) => `<label class="check press"><input type="checkbox" data-i="${i}" ${st.checks?.[i] ? "checked" : ""}><span class="box">${icon("check", "w-3.5 h-3.5")}</span><span class="leading-7">${esc(c)}</span></label>`).join("")}</div>
       <button id="finish" class="press btn-primary w-full mt-4">${icon("flag", "w-4 h-4")}سجل النتيجة</button>`, "mb-4")}
@@ -273,15 +276,15 @@ V.essayOne = (id) => {
 V.essayOneBind = (id) => essayBind(id, S.essay, ESSAYS.find((x) => x.id === id));
 
 // ----- افق -----
-V.afaq = () => `${h1("حالة مجموعة افق", "الدرجة 20: خمسة اسئلة × 4 درجات")}
+V.afaq = () => `${h1("حالة مجموعة افق", "خمسة اسئلة، اكتب ثم قارن بالحل")}
   <details class="glass rounded-3xl p-4 mb-3 anim-in"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("file-text", "w-5 h-5 text-brand-600")}نص الحالة</summary><div class="leading-8 mt-3 whitespace-pre-line text-[15px]">${esc(AFAQ.intro)}</div></details>
   <details class="glass rounded-3xl p-4 mb-3"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("map", "w-5 h-5 text-brand-600")}خريطة الحالة: كل مقترح ومعياره</summary>
     <div class="mt-3 overflow-x-auto"><table class="tbl"><thead><tr>${AFAQ.map[0].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${AFAQ.map.slice(1).map((r) => `<tr>${r.map((c) => `<td><bdi>${esc(c)}</bdi></td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
-  <details class="glass rounded-3xl p-4 mb-4"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("ruler", "w-5 h-5 text-brand-600")}معايير التقييم (نموذج الكلية)</summary><ul class="mt-3 grid gap-1.5 text-[15px]">${AFAQ.rubric.map((r) => `<li class="flex gap-2"><span class="text-brand-600">•</span>${esc(r)}</li>`).join("")}</ul></details>
-  <div class="grid gap-3">${AFAQ.qs.map((q, i) => essayCard({ n: q.n, title: q.t, std: q.d, check: q.check }, S.afaq["q" + i], `#/afaq/${i}`)).join("")}</div>`;
+
+  <div class="grid gap-3">${AFAQ.qs.map((q, i) => essayCard({ n: q.n, title: q.t, std: "", check: q.check }, S.afaq["q" + i], `#/afaq/${i}`)).join("")}</div>`;
 V.afaqOne = (i) => {
   const q = AFAQ.qs[i];
-  return `${backBtn("#/afaq", "حالة افق")}${h1(`${q.n}: ${q.t}`, q.d)}
+  return `${backBtn("#/afaq", "حالة افق")}${h1(`${q.n}: ${q.t}`)}
   <details class="glass rounded-3xl p-4 mb-3"><summary class="font-semibold cursor-pointer text-sm">نص الحالة</summary><div class="leading-8 mt-3 whitespace-pre-line text-[15px]">${esc(AFAQ.intro)}</div></details>
   ${essayBody("q" + i, S.afaq, q, { revealLabel: "اظهر الحل المقترح", solLabel: "الحل المقترح", note: "حل مختصر مراجع على مصادر المقرر، وليس حلا رسميا من الدكتور" })}
   <div class="flex gap-2">${i > 0 ? `<a href="#/afaq/${i - 1}" class="press btn-ghost flex-1">${icon("chevron-right", "w-4 h-4")}السابق</a>` : ""}${i < AFAQ.qs.length - 1 ? `<a href="#/afaq/${i + 1}" class="press btn-ghost flex-1">التالي${icon("chevron-left", "w-4 h-4")}</a>` : ""}</div>`;
@@ -290,9 +293,7 @@ V.afaqOneBind = (i) => essayBind("q" + i, S.afaq, AFAQ.qs[i]);
 
 // ----- المرجع -----
 V.ref = () => `${h1("مرجع المعايير", "من ملخصات الدكتور وملف التمارين، وليس نص المعايير الرسمي")}
-  ${card(`<div class="font-bold mb-3 flex items-center gap-2">${icon("git-fork", "w-5 h-5 text-brand-600")}اول سؤال: ما نوع العلاقة؟</div>
-  <div class="grid gap-2">${MAP.map(([a, b, c]) => `<div class="rounded-2xl bg-white/60 dark:bg-white/5 p-3"><div class="font-semibold text-[15px]">${esc(a)}</div><div class="text-sm text-muted mt-0.5">${esc(b)} · <bdi>${esc(c)}</bdi></div></div>`).join("")}</div>
-  <div class="text-xs text-muted mt-3">النسبة قرينة وليست حكما آليا: 80% بلا حقوق توجيه لا تعني سيطرة، واقل من 20% مع مقعد في المجلس قد تعني نفوذا هاما.</div>`, "mb-4 anim-in")}
+
   <div class="grid grid-cols-2 gap-3">${STANDARDS.map((s, k) => `<a href="#/ref/${s.id}" class="press glass rounded-3xl p-4 block anim-in" style="animation-delay:${k * 0.03}s">
     <div class="w-10 h-10 rounded-2xl bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-200 grid place-items-center">${icon(s.icon)}</div>
     <div class="font-display font-extrabold mt-3" dir="ltr" style="text-align:right">${s.code}</div><div class="text-xs text-muted mt-0.5">${s.name}</div></a>`).join("")}</div>`;
@@ -308,12 +309,11 @@ V.refOne = (id) => {
   ${sec("الدليل: وين تدور في السؤال", "search", `<p class="leading-8 text-[15px]">${esc(s.evidence)}</p>`)}
   ${sec("المعالجة والارقام", "calculator", list(s.treat))}
   ${s.except ? `<div class="rounded-3xl p-4 mb-3 bg-gold-50 dark:bg-gold-900/20 border border-gold-200/70 dark:border-gold-700/30 text-[15px] leading-7"><b>انتبه: </b>${esc(s.except)}</div>` : ""}
-  ${sec("قالب جاهز للمقالي", "quote", `<div class="grid gap-2">${s.template.map((t) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3">${esc(t)}</p>`).join("")}</div><button id="copy" class="press btn-ghost w-full mt-3">${icon("copy", "w-4 h-4")}نسخ القالب</button>`)}
+  ${sec("قالب جاهز للمقالي", "quote", `<div class="grid gap-2">${s.template.map((t) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3">${esc(t)}</p>`).join("")}</div>`)}
   <a href="#/mcq/run?mode=practice&ids=${MCQ.filter((q) => q.std === s.code).map((q) => q.id).join(",")}&order=rand&t=1" class="press btn-primary w-full mt-2 ${MCQ.some((q) => q.std === s.code) ? "" : "hidden"}">${icon("list-checks", "w-4 h-4")}اختيارات هذا المعيار</a>`;
 };
 V.refOneBind = (id) => {
   const s = STANDARDS.find((x) => x.id === id);
-  $("#copy")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(s.template.join("\n")); toast("نسخ القالب"); } catch (e) { toast("ما قدرت انسخ"); } });
 };
 
 // ----- النقاش -----
