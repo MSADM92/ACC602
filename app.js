@@ -52,7 +52,7 @@ V.home = () => {
   const mis = mistakes().length, ess = ESSAYS.filter((e) => S.essay[e.id]?.done).length;
   const known = Object.values(S.cards).filter((v) => v === 1).length;
   return `
-  ${h1("مذاكرة المالية المتقدمة", "مقرر 604 · تدرب بتركيز، وقيم نفسك بصدق")}
+  ${h1("مذاكرة المالية المتقدمة", "فالك التوفيق والدرجة كاملة")}
   <div class="relative overflow-hidden rounded-[28px] p-6 mb-4 text-white bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 shadow-glow anim-in">
     <div class="absolute -left-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
     <div class="absolute left-5 top-5 opacity-20">${icon("graduation-cap", "w-20 h-20")}</div>
@@ -66,9 +66,9 @@ V.home = () => {
       </div>
     </div>
   </div>
-  <div class="grid grid-cols-3 gap-3 mb-5 anim-in" style="animation-delay:.05s">
-    ${[["الاختيارات", `${mastered()}/${MCQ.length}`, "list-checks"], ["المقالي", `${ess}/${ESSAYS.length}`, "pen-line"], ["البطاقات", `${known}/${CARDS.length}`, "layers"]].map(([t, v, i]) => `
-    <div class="glass rounded-3xl p-4"><div class="text-brand-600 dark:text-brand-300">${icon(i, "w-5 h-5")}</div><div class="font-display text-2xl font-extrabold mt-2 ltr-num">${v}</div><div class="text-xs text-muted">${t}</div></div>`).join("")}
+  <div class="flex items-center gap-1.5 whitespace-nowrap mb-6 px-1 text-[12.5px] anim-in" style="animation-delay:.05s">
+    <span class="font-bold text-ink/70 dark:text-white/70">تقدمك:</span>
+    ${[["الاختيارات", `${mastered()}/${MCQ.length}`, "list-checks"], ["المقالي", `${ess}/${ESSAYS.length}`, "pen-line"], ["البطاقات", `${known}/${CARDS.length}`, "layers"]].map(([t, v, i]) => `<span class="inline-flex items-center gap-1 text-ink/60 dark:text-white/60"><span class="text-brand-600 dark:text-brand-300">${icon(i, "w-3.5 h-3.5")}</span>${t} <b class="ltr-num text-ink/80 dark:text-white/80">${v}</b></span>`).join('<span class="text-ink/20 dark:text-white/20">·</span>')}
   </div>
   <h2 class="font-display font-bold text-lg mb-3">اختر تدريبك</h2>
   <div class="grid grid-cols-2 gap-3">
@@ -246,7 +246,7 @@ function essayBody(id, store, item, opts) {
   </div>
   <button id="reveal" class="press btn-primary w-full mb-4 ${st.open ? "hidden" : ""}">${icon("eye", "w-4 h-4")}${opts.revealLabel}</button>
   <div id="sol" class="${st.open ? "" : "hidden"}">
-    ${card(`<div class="font-bold mb-3 flex items-center gap-2">${icon("file-check", "w-5 h-5 text-brand-600")}${opts.solLabel}</div>${opts.note ? `<div class="text-xs text-muted mb-3">${opts.note}</div>` : ""}<div class="grid gap-3">${item.ans.map((a) => `<p class="leading-8 text-[15px] whitespace-pre-line">${fmt(a)}</p>`).join("")}</div>`, "mb-4")}
+    ${card(`<div class="font-bold mb-3 flex items-center gap-2">${icon("file-check", "w-5 h-5 text-brand-600")}${opts.solLabel}</div>${opts.note ? `<div class="text-xs text-muted mb-3">${opts.note}</div>` : ""}<div class="grid gap-3">${item.ans.map((a) => `<div class="leading-8 text-[15px]">${a.split("\n").map((l) => /^[0-9. ]*[A-Za-z]/.test(l) ? `<div dir="ltr" class="ltr-line">${esc(l)}</div>` : `<div>${fmt(l)}</div>`).join("")}</div>`).join("")}</div>`, "mb-4")}
     ${card(`<div class="flex items-center justify-between mb-3"><div class="font-bold flex items-center gap-2">${icon("list-checks", "w-5 h-5 text-brand-600")}صحح نفسك</div><div class="font-display font-bold ltr-num" id="score">0/${item.check.length}</div></div>
       <div class="grid gap-2" id="checks">${item.check.map((c, i) => `<label class="check press"><input type="checkbox" data-i="${i}" ${st.checks?.[i] ? "checked" : ""}><span class="box">${icon("check", "w-3.5 h-3.5")}</span><span class="leading-7">${esc(c)}</span></label>`).join("")}</div>
       <button id="finish" class="press btn-primary w-full mt-4">${icon("flag", "w-4 h-4")}سجل النتيجة</button>`, "mb-4")}
