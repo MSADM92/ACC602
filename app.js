@@ -51,7 +51,8 @@ const bar = (v, max) => `<div class="h-2 rounded-full bg-brand-100/70 dark:bg-wh
 const V = {};
 
 V.home = () => {
-  const days = Math.max(0, Math.ceil((EXAM - Date.now()) / 864e5));
+  const ksa = (t) => Math.floor((t + 3 * 3600e3) / 864e5);
+  const days = Math.max(0, ksa(+EXAM) - ksa(Date.now()));
   const mis = mistakes().length, ess = ESSAYS.filter((e) => S.essay[e.id]?.done).length;
   const known = Object.values(S.cards).filter((v) => v === 1).length;
   return `
@@ -61,7 +62,7 @@ V.home = () => {
     <div class="absolute left-5 top-5 opacity-20">${icon("graduation-cap", "w-20 h-20")}</div>
     <div class="relative">
       <div class="text-white/75 text-sm">باقي على الاختبار</div>
-      <div class="font-display text-5xl font-extrabold mt-1">${days} <span class="text-2xl font-bold">يوم</span></div>
+      <div class="font-display text-5xl font-extrabold mt-1">${days ? `${days} <span class="text-2xl font-bold">يوم</span>` : "اليوم"}</div>
       <div class="text-white/80 text-sm mt-1">السبت 2 يناير 2027</div>
       <div class="flex gap-2 mt-5">
         <a href="#/mcq/run?mode=practice&sec=all&order=rand" class="press flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-white text-brand-800 font-bold py-3">${icon("zap", "w-4 h-4")}تدريب سريع</a>
@@ -310,6 +311,13 @@ V.refOne = (id) => {
   ${sec("المعالجة والارقام", "calculator", list(s.treat))}
   ${s.except ? `<div class="rounded-3xl p-4 mb-3 bg-gold-50 dark:bg-gold-900/20 border border-gold-200/70 dark:border-gold-700/30 text-[15px] leading-7"><b>انتبه: </b>${esc(s.except)}</div>` : ""}
   ${sec("قالب جاهز للمقالي", "quote", `<div class="grid gap-2">${s.template.map((t) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3">${esc(t)}</p>`).join("")}</div>`)}
+  ${s.steps ? sec(s.steps.title, "list-checks", `<p class="text-sm text-muted leading-7 mb-3">${esc(s.steps.intro)}</p>
+    <div class="grid gap-2">${s.steps.types.map(([t, rows]) => `<details class="rounded-2xl bg-white/60 dark:bg-white/5 p-3"><summary class="font-bold cursor-pointer">${esc(t)}</summary>
+      <ol class="grid gap-2 mt-3">${rows.map((r, i) => `<li class="flex gap-2 leading-7 text-[15px]"><span class="num">${i + 1}</span><span><b>${esc(s.steps.names[i])}:</b> ${esc(r).replace(/\n/g, "<br>")}</span></li>`).join("")}</ol></details>`).join("")}</div>
+    <p class="leading-8 text-[15px] mt-3">${esc(s.steps.close)}</p>
+    <div class="font-bold mt-3 mb-1">تذكير: أحكام الانتقال تذكر مع تغيير السياسة فقط</div>${list(s.steps.transition)}
+    <div class="font-bold mt-4 mb-2">مثال تطبيقي (التمرين الخامس)</div>
+    <div class="grid gap-2">${s.steps.cases.map(([t, d]) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3"><b>${esc(t)}:</b> ${esc(d)}</p>`).join("")}</div>`) : ""}
   <a href="#/mcq/run?mode=practice&ids=${MCQ.filter((q) => q.std === s.code).map((q) => q.id).join(",")}&order=rand&t=1" class="press btn-primary w-full mt-2 ${MCQ.some((q) => q.std === s.code) ? "" : "hidden"}">${icon("list-checks", "w-4 h-4")}اختيارات هذا المعيار</a>`;
 };
 V.refOneBind = (id) => {
