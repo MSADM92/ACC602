@@ -24,7 +24,7 @@ function touchStreak() {
   save();
 }
 
-// ---------- ادوات ----------
+// ---------- أدوات ----------
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const mistakes = () => MCQ.filter((q) => S.mcq[q.id] && S.mcq[q.id].last === false);
 const answered = () => MCQ.filter((q) => S.mcq[q.id]).length;
@@ -45,6 +45,7 @@ const pill = (t, cls = "") => `<span class="inline-flex items-center rounded-ful
 const card = (inner, cls = "") => `<div class="glass rounded-3xl p-5 ${cls}">${inner}</div>`;
 const backBtn = (href, label = "رجوع") => `<a href="${href}" class="press inline-flex items-center gap-1 text-brand-700 dark:text-brand-300 text-sm font-medium mb-3">${icon("chevron-right", "w-4 h-4")}${label}</a>`;
 const h1 = (t, sub = "") => `<div class="mb-5 anim-in"><h1 class="font-display text-[28px] leading-tight font-extrabold text-ink dark:text-white">${t}</h1>${sub ? `<p class="text-muted mt-1 text-[15px]">${sub}</p>` : ""}</div>`;
+const dayWord = (n) => (n <= 2 ? "يوم" : n <= 10 ? "أيام" : "يوما");
 const bar = (v, max) => `<div class="h-2 rounded-full bg-brand-100/70 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-brand-500 to-brand-700 transition-all duration-700" style="width:${max ? Math.round((v / max) * 100) : 0}%"></div></div>`;
 
 // ---------- الواجهات ----------
@@ -62,11 +63,11 @@ V.home = () => {
     <div class="absolute left-5 top-5 opacity-20">${icon("graduation-cap", "w-20 h-20")}</div>
     <div class="relative">
       <div class="text-white/75 text-sm">باقي على الاختبار</div>
-      <div class="font-display text-5xl font-extrabold mt-1">${days ? `${days} <span class="text-2xl font-bold">يوم</span>` : "اليوم"}</div>
+      <div class="font-display text-5xl font-extrabold mt-1">${days ? `${days} <span class="text-2xl font-bold">${dayWord(days)}</span>` : "اليوم"}</div>
       <div class="text-white/80 text-sm mt-1">السبت 2 يناير 2027</div>
       <div class="flex gap-2 mt-5">
         <a href="#/mcq/run?mode=practice&sec=all&order=rand" class="press flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-white text-brand-800 font-bold py-3">${icon("zap", "w-4 h-4")}تدريب سريع</a>
-        <a href="#/mcq/run?mode=practice&sec=mis&order=rand" class="press flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-white/15 backdrop-blur border border-white/25 font-bold py-3">${icon("rotate-ccw", "w-4 h-4")}اخطائي (${mis})</a>
+        <a href="#/mcq/run?mode=practice&sec=mis&order=rand" class="press flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-white/15 backdrop-blur border border-white/25 font-bold py-3">${icon("rotate-ccw", "w-4 h-4")}أخطائي (${mis})</a>
       </div>
     </div>
   </div>
@@ -77,14 +78,14 @@ V.home = () => {
   <h2 class="font-display font-bold text-lg mb-3">اختر تدريبك</h2>
   <div class="grid grid-cols-2 gap-3">
     ${[
-      ["#/mcq", "list-checks", "الاختيارات", "53 سؤال بنص الملف"],
+      ["#/mcq", "list-checks", "الاختيارات", "53 سؤالا بنص الملف"],
       ["#/essay", "pen-line", "المقالي", "5 تمارين + قائمة نقاط"],
-      ["#/afaq", "building-2", "حالة افق", "5 اسئلة فقرة فقرة"],
+      ["#/afaq", "building-2", "حالة أفق", "5 أسئلة فقرة فقرة"],
       ["#/ref", "book-open", "مرجع المعايير", "ماذا يعالج وكيف تحكم"],
-      ["#/disc", "messages-square", "اسئلة النقاش", "من ملخصات الدكتور"],
+      ["#/disc", "messages-square", "أسئلة النقاش", "من ملخصات الدكتور"],
       ["#/cards", "layers", "بطاقات سريعة", "اقلب وراجع"],
-      ["#/ch1", "chart-pie", "الفصل الاول", "تطبيقات الشرائح"],
-      ["#/mist", "triangle-alert", "اخطاء متكررة", "صحح الفهم قبل الاختبار"]
+      ["#/ch1", "chart-pie", "الفصل الأول", "تطبيقات الشرائح"],
+      ["#/mist", "triangle-alert", "أخطاء متكررة", "صحح الفهم قبل الاختبار"]
     ].map(([h, i, t, s], k) => `
     <a href="${h}" class="press glass rounded-3xl p-4 block anim-in" style="animation-delay:${0.08 + k * 0.03}s">
       <div class="w-10 h-10 rounded-2xl bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-200 grid place-items-center">${icon(i)}</div>
@@ -95,7 +96,7 @@ V.home = () => {
     <div class="w-10 h-10 rounded-2xl bg-gold-100 text-gold-700 grid place-items-center">${icon("lightbulb")}</div>
     <div class="flex-1"><div class="font-bold">طريقة حل المقالي</div><div class="text-xs text-muted">حكم ← سبب من النص ← قاعدة ← معالجة</div></div>${icon("chevron-left", "w-5 h-5 text-muted")}
   </a>
-  <div class="text-center text-xs text-muted mt-6 mb-2">${S.streak.n ? `${icon("flame", "w-4 h-4 inline text-gold-600")} ${S.streak.n} يوم متتالي` : ""}</div>`;
+  <div class="text-center text-xs text-muted mt-6 mb-2">${S.streak.n ? `${icon("flame", "w-4 h-4 inline text-gold-600")} أيام المذاكرة المتتالية: ${S.streak.n}` : ""}</div>`;
 };
 
 // ----- الاختيارات -----
@@ -111,7 +112,7 @@ V.mcq = () => {
     <div class="font-bold mb-3">جلسة مخصصة</div>
     <div class="text-sm text-muted mb-2">النطاق</div>
     <div class="flex flex-wrap gap-2 mb-4" id="f-sec">
-      ${[["all", "الكل"], ["mis", `اخطائي (${mistakes().length})`], ["new", "لم احلها"], ...SECTIONS.map((s) => [String(s.id), s.title])].map(([v, t], i) => `<button data-v="${v}" class="chip ${i === 0 ? "on" : ""}">${t}</button>`).join("")}
+      ${[["all", "الكل"], ["mis", `أخطائي (${mistakes().length})`], ["new", "لم احلها"], ...SECTIONS.map((s) => [String(s.id), s.title])].map(([v, t], i) => `<button data-v="${v}" class="chip ${i === 0 ? "on" : ""}">${t}</button>`).join("")}
     </div>
     <div class="text-sm text-muted mb-2">الوضع</div>
     <div class="seg mb-4" id="f-mode"><button data-v="practice" class="on">تدريب: تصحيح فوري</button><button data-v="exam">اختبار: الدرجة بالنهاية</button></div>
@@ -140,7 +141,7 @@ function startRun(p) {
 }
 V.run = (p) => {
   if (!RUN || RUN.key !== location.hash) startRun(p);
-  if (!RUN.qs.length) return `${backBtn("#/mcq")}${card(`<div class="text-center py-8"><div class="text-brand-600 mx-auto w-fit">${icon("party-popper", "w-12 h-12")}</div><div class="font-bold text-lg mt-3">ما فيه اسئلة هنا</div><div class="text-muted text-sm mt-1">${p.sec === "mis" ? "ما عندك اخطاء محفوظة. ممتاز" : "جرب نطاقا آخر"}</div></div>`)}`;
+  if (!RUN.qs.length) return `${backBtn("#/mcq")}${card(`<div class="text-center py-8"><div class="text-brand-600 mx-auto w-fit">${icon("party-popper", "w-12 h-12")}</div><div class="font-bold text-lg mt-3">ما فيه أسئلة هنا</div><div class="text-muted text-sm mt-1">${p.sec === "mis" ? "ما عندك أخطاء محفوظة. ممتاز" : "جرب نطاقا آخر"}</div></div>`)}`;
   if (RUN.done) return V.result();
   const q = RUN.qs[RUN.i], pick = RUN.picks[q.id], show = RUN.mode === "practice" && pick !== undefined;
   const sec = SECTIONS.find((s) => s.id === q.s);
@@ -175,7 +176,7 @@ V.run = (p) => {
   <div class="fixed inset-x-0 bottom-0 z-30 px-4 pb-safe pt-3 glass-bar">
     <div class="max-w-xl mx-auto flex gap-2 pb-3">
       <button id="prev" class="press btn-ghost" ${RUN.i === 0 ? "disabled" : ""}>${icon("chevron-right", "w-5 h-5")}</button>
-      <button id="next" class="press btn-primary flex-1" ${pick === undefined ? "disabled" : ""}>${RUN.i === RUN.qs.length - 1 ? "انهاء" : "التالي"}${icon("chevron-left", "w-5 h-5")}</button>
+      <button id="next" class="press btn-primary flex-1" ${pick === undefined ? "disabled" : ""}>${RUN.i === RUN.qs.length - 1 ? "إنهاء" : "التالي"}${icon("chevron-left", "w-5 h-5")}</button>
     </div>
   </div>`;
 };
@@ -216,15 +217,15 @@ V.result = () => {
       <svg viewBox="0 0 36 36" class="w-36 h-36 -rotate-90"><circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" class="text-brand-100 dark:text-white/10" stroke-width="3"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" class="text-brand-600 ring-anim" stroke-width="3" stroke-linecap="round" stroke-dasharray="${pct} 100"/></svg>
       <div class="absolute inset-0 grid place-items-center"><div><div class="font-display text-4xl font-extrabold" dir="ltr">${ok}/${n}</div><div class="text-sm text-muted" dir="ltr">${pct}%</div></div></div>
     </div>
-    <div class="font-display font-bold text-xl mt-4">${pct === 100 ? "كاملة! ما شاء الله" : pct >= 80 ? "ممتاز، قريب جدا" : pct >= 60 ? "جيد، راجع الخطأ" : "راجع التعليل وارجع لها"}</div>
+    <div class="font-display font-bold text-xl mt-4">${pct === 100 ? "الدرجة كاملة" : pct >= 80 ? "ممتاز، قريب جدا" : pct >= 60 ? "جيد، راجع الخطأ" : "راجع التعليل وارجع لها"}</div>
     <div class="flex gap-2 mt-5">
-      ${wrong.length ? `<a href="#/mcq/run?mode=practice&ids=${wrong.map((q) => q.id).join(",")}&order=seq&t=${Date.now()}" class="press btn-primary flex-1">${icon("rotate-ccw", "w-4 h-4")}اعد الخطأ (${wrong.length})</a>` : ""}
+      ${wrong.length ? `<a href="#/mcq/run?mode=practice&ids=${wrong.map((q) => q.id).join(",")}&order=seq&t=${Date.now()}" class="press btn-primary flex-1">${icon("rotate-ccw", "w-4 h-4")}أعد الخطأ (${wrong.length})</a>` : ""}
       <a href="#/mcq" class="press btn-ghost flex-1">جلسة جديدة</a>
     </div>
   </div>
-  ${RUN.mode === "exam" && wrong.length ? `<h2 class="font-display font-bold text-lg mt-6 mb-3">مراجعة الاخطاء</h2>
+  ${RUN.mode === "exam" && wrong.length ? `<h2 class="font-display font-bold text-lg mt-6 mb-3">مراجعة الأخطاء</h2>
   <div class="grid gap-3">${wrong.map((q) => card(`<div class="text-xs mb-2">${pill("س " + q.id)} ${pill(q.std)}</div><div class="font-medium leading-7 mb-2">${esc(q.q)}</div>
-    ${RUN.picks[q.id] !== undefined ? `<div class="text-sm text-rose-600 dark:text-rose-300 mb-1">اجابتك: ${LET[RUN.picks[q.id]]}) ${esc(q.o[RUN.picks[q.id]])}</div>` : `<div class="text-sm text-muted mb-1">لم تجب</div>`}
+    ${RUN.picks[q.id] !== undefined ? `<div class="text-sm text-rose-600 dark:text-rose-300 mb-1">إجابتك: ${LET[RUN.picks[q.id]]}) ${esc(q.o[RUN.picks[q.id]])}</div>` : `<div class="text-sm text-muted mb-1">لم تجب</div>`}
     <div class="text-sm text-emerald-700 dark:text-emerald-300 mb-2">الصحيح: ${LET[q.a]}) ${esc(q.o[q.a])}</div>
     <div class="text-sm leading-7"><b>ببساطة:</b> ${fmt(q.easy)}</div>`)).join("")}</div>` : ""}`;
 };
@@ -234,10 +235,10 @@ V.resultBind = () => { if (RUN.celebrate && !RUN.celebrated) { RUN.celebrated = 
 const essayCard = (e, st, href) => `<a href="${href}" class="press glass rounded-3xl p-4 flex items-center gap-3">
   <div class="w-11 h-11 rounded-2xl ${st?.done ? "bg-brand-600 text-white" : "bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-200"} grid place-items-center">${st?.done ? icon("check", "w-5 h-5") : icon("pen-line", "w-5 h-5")}</div>
   <div class="flex-1"><div class="font-bold">${e.n}: ${e.title}</div><div class="text-xs text-muted mt-0.5">${e.std ? pill(e.std) : ""} ${st?.score !== undefined ? `<span class="ms-1 ltr-num">${st.score}/${e.check.length}</span>` : ""}</div></div>${icon("chevron-left", "w-5 h-5 text-muted")}</a>`;
-V.essay = () => `${h1("التمارين المقالية", "اكتب اجابتك، ثم اكشف حل الدكتور وصحح نفسك بقائمة النقاط")}
+V.essay = () => `${h1("التمارين المقالية", "اكتب إجابتك، ثم اكشف حل الدكتور وصحح نفسك بقائمة النقاط")}
   <a href="#/method" class="press block rounded-3xl p-4 mb-4 bg-gold-50 dark:bg-gold-900/20 border border-gold-200/70 dark:border-gold-700/30"><div class="flex items-center gap-2 font-bold text-gold-800 dark:text-gold-200">${icon("lightbulb", "w-5 h-5")}قبل ما تبدأ: طريقة الحل</div><div class="text-sm mt-1 text-ink/70 dark:text-white/70">فكك المطالب، ظلل المفاتيح، ثم حكم ← سبب ← قاعدة ← معالجة</div></a>
   <div class="grid gap-3">${ESSAYS.map((e) => essayCard(e, S.essay[e.id], `#/essay/${e.id}`)).join("")}</div>
-  <a href="#/afaq" class="press glass rounded-3xl p-4 mt-3 flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-brand-700 text-white grid place-items-center">${icon("building-2", "w-5 h-5")}</div><div class="flex-1"><div class="font-bold">حالة مجموعة افق</div><div class="text-xs text-muted">تجمع التمارين الخمسة في حالة واحدة</div></div>${icon("chevron-left", "w-5 h-5 text-muted")}</a>`;
+  <a href="#/afaq" class="press glass rounded-3xl p-4 mt-3 flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-brand-700 text-white grid place-items-center">${icon("building-2", "w-5 h-5")}</div><div class="flex-1"><div class="font-bold">حالة مجموعة أفق</div><div class="text-xs text-muted">تجمع التمارين الخمسة في حالة واحدة</div></div>${icon("chevron-left", "w-5 h-5 text-muted")}</a>`;
 
 function essayBody(id, store, item, opts) {
   const st = store[id] || {};
@@ -245,7 +246,7 @@ function essayBody(id, store, item, opts) {
   ${card(`<div class="text-[16px] leading-8 whitespace-pre-line">${fmt(item.q)}</div>
     ${item.req ? `<div class="mt-4 pt-4 border-t border-black/5 dark:border-white/10"><div class="font-bold mb-2">المطلوب</div><ol class="grid gap-2">${item.req.map((r, i) => `<li class="flex gap-2 leading-7"><span class="num">${i + 1}</span><span>${esc(r)}</span></li>`).join("")}</ol></div>` : ""}`, "mb-4 anim-in")}
   <div class="glass rounded-3xl p-4 mb-4">
-    <div class="flex items-center justify-between mb-2"><div class="font-bold">اجابتك</div><span class="text-xs text-muted" id="saved">${st.text ? "محفوظة" : ""}</span></div>
+    <div class="flex items-center justify-between mb-2"><div class="font-bold">إجابتك</div><span class="text-xs text-muted" id="saved">${st.text ? "محفوظة" : ""}</span></div>
     <textarea id="ans" rows="8" class="w-full rounded-2xl bg-white/70 dark:bg-black/20 border border-black/5 dark:border-white/10 p-3 leading-7 outline-none focus:ring-2 focus:ring-brand-400" placeholder="اكتب هنا كما تكتب في الاختبار...">${esc(st.text || "")}</textarea>
   </div>
   <button id="reveal" class="press btn-primary w-full mb-4 ${st.open ? "hidden" : ""}">${icon("eye", "w-4 h-4")}${opts.revealLabel}</button>
@@ -272,12 +273,12 @@ function essayBind(id, store, item) {
 }
 V.essayOne = (id) => {
   const e = ESSAYS.find((x) => x.id === id);
-  return `${backBtn("#/essay", "المقالي")}${h1(`${e.n}: ${e.title}`, `<bdi>${e.std}</bdi>`)}${essayBody(id, S.essay, e, { revealLabel: "اظهر حل الدكتور", solLabel: "حل الدكتور" })}`;
+  return `${backBtn("#/essay", "المقالي")}${h1(`${e.n}: ${e.title}`, `<bdi>${e.std}</bdi>`)}${essayBody(id, S.essay, e, { revealLabel: "أظهر حل الدكتور", solLabel: "حل الدكتور" })}`;
 };
 V.essayOneBind = (id) => essayBind(id, S.essay, ESSAYS.find((x) => x.id === id));
 
-// ----- افق -----
-V.afaq = () => `${h1("حالة مجموعة افق", "خمسة اسئلة، اكتب ثم قارن بالحل")}
+// ----- أفق -----
+V.afaq = () => `${h1("حالة مجموعة أفق", "خمسة أسئلة، اكتب ثم قارن بالحل")}
   <details class="glass rounded-3xl p-4 mb-3 anim-in"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("file-text", "w-5 h-5 text-brand-600")}نص الحالة</summary><div class="leading-8 mt-3 whitespace-pre-line text-[15px]">${esc(AFAQ.intro)}</div></details>
   <details class="glass rounded-3xl p-4 mb-3"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("map", "w-5 h-5 text-brand-600")}خريطة الحالة: كل مقترح ومعياره</summary>
     <div class="mt-3 overflow-x-auto"><table class="tbl"><thead><tr>${AFAQ.map[0].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${AFAQ.map.slice(1).map((r) => `<tr>${r.map((c) => `<td><bdi>${esc(c)}</bdi></td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
@@ -285,9 +286,9 @@ V.afaq = () => `${h1("حالة مجموعة افق", "خمسة اسئلة، اك
   <div class="grid gap-3">${AFAQ.qs.map((q, i) => essayCard({ n: q.n, title: q.t, std: "", check: q.check }, S.afaq["q" + i], `#/afaq/${i}`)).join("")}</div>`;
 V.afaqOne = (i) => {
   const q = AFAQ.qs[i];
-  return `${backBtn("#/afaq", "حالة افق")}${h1(`${q.n}: ${q.t}`)}
+  return `${backBtn("#/afaq", "حالة أفق")}${h1(`${q.n}: ${q.t}`)}
   <details class="glass rounded-3xl p-4 mb-3"><summary class="font-semibold cursor-pointer text-sm">نص الحالة</summary><div class="leading-8 mt-3 whitespace-pre-line text-[15px]">${esc(AFAQ.intro)}</div></details>
-  ${essayBody("q" + i, S.afaq, q, { revealLabel: "اظهر الحل المقترح", solLabel: "الحل المقترح", note: "حل مختصر مراجع على مصادر المقرر، وليس حلا رسميا من الدكتور" })}
+  ${essayBody("q" + i, S.afaq, q, { revealLabel: "أظهر الحل المقترح", solLabel: "الحل المقترح", note: "حل مختصر مراجع على مصادر المقرر، وليس حلا رسميا من الدكتور" })}
   <div class="flex gap-2">${i > 0 ? `<a href="#/afaq/${i - 1}" class="press btn-ghost flex-1">${icon("chevron-right", "w-4 h-4")}السابق</a>` : ""}${i < AFAQ.qs.length - 1 ? `<a href="#/afaq/${i + 1}" class="press btn-ghost flex-1">التالي${icon("chevron-left", "w-4 h-4")}</a>` : ""}</div>`;
 };
 V.afaqOneBind = (i) => essayBind("q" + i, S.afaq, AFAQ.qs[i]);
@@ -307,17 +308,17 @@ V.refOne = (id) => {
   ${sec("ماذا يعالج؟", "target", `<p class="leading-8 text-[15px]">${esc(s.what)}</p>`)}
   ${sec("كيف تحكم؟", "scale", list(s.judge))}
   ${sec("القواعد", "book-marked", list(s.rules))}
-  ${sec("الدليل: وين تدور في السؤال", "search", `<p class="leading-8 text-[15px]">${esc(s.evidence)}</p>`)}
-  ${sec("المعالجة والارقام", "calculator", list(s.treat))}
+  ${sec("أين تجد الدليل في السؤال", "search", `<p class="leading-8 text-[15px]">${esc(s.evidence)}</p>`)}
+  ${sec("المعالجة والأرقام", "calculator", list(s.treat))}
   ${s.except ? `<div class="rounded-3xl p-4 mb-3 bg-gold-50 dark:bg-gold-900/20 border border-gold-200/70 dark:border-gold-700/30 text-[15px] leading-7"><b>انتبه: </b>${esc(s.except)}</div>` : ""}
-  ${sec("قالب جاهز للمقالي", "quote", `<div class="grid gap-2">${s.template.map((t) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3">${esc(t)}</p>`).join("")}</div>`)}
+  ${!s.template.length ? "" : sec("قالب جاهز للمقالي", "quote", `<div class="grid gap-2">${s.template.map((t) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3">${esc(t)}</p>`).join("")}</div>`)}
   ${s.steps ? sec(s.steps.title, "list-checks", `<p class="text-sm text-muted leading-7 mb-3">${esc(s.steps.intro)}</p>
     <div class="grid gap-2">${s.steps.types.map(([t, rows]) => `<details class="rounded-2xl bg-white/60 dark:bg-white/5 p-3"><summary class="font-bold cursor-pointer">${esc(t)}</summary>
-      <ol class="grid gap-2 mt-3">${rows.map((r, i) => `<li class="flex gap-2 leading-7 text-[15px]"><span class="num">${i + 1}</span><span><b>${esc(s.steps.names[i])}:</b> ${esc(r).replace(/\n/g, "<br>")}</span></li>`).join("")}</ol></details>`).join("")}</div>
+      <ol class="grid gap-2 mt-3">${rows.map((r, i) => `<li class="flex gap-2 leading-7 text-[15px]"><span class="num">${i + 1}</span><span><b>${esc(Array.isArray(r) ? r[0] : s.steps.names[i])}:</b> ${esc(Array.isArray(r) ? r[1] : r).replace(/\n/g, "<br>")}</span></li>`).join("")}</ol></details>`).join("")}</div>
     <p class="leading-8 text-[15px] mt-3">${esc(s.steps.close)}</p>
-    <div class="font-bold mt-3 mb-1">تذكير: أحكام الانتقال تذكر مع تغيير السياسة فقط</div>${list(s.steps.transition)}
-    <div class="font-bold mt-4 mb-2">مثال تطبيقي (التمرين الخامس)</div>
-    <div class="grid gap-2">${s.steps.cases.map(([t, d]) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3"><b>${esc(t)}:</b> ${esc(d)}</p>`).join("")}</div>`) : ""}
+    ${s.steps.transition ? `<div class="font-bold mt-3 mb-1">تذكير: أحكام الانتقال تذكر مع تغيير السياسة فقط</div>${list(s.steps.transition)}` : ""}
+    ${s.steps.cases ? `<div class="font-bold mt-4 mb-2">مثال تطبيقي (التمرين الخامس)</div>
+    <div class="grid gap-2">${s.steps.cases.map(([t, d]) => `<p class="leading-8 text-[15px] rounded-2xl bg-white/60 dark:bg-white/5 p-3"><b>${esc(t)}:</b> ${esc(d)}</p>`).join("")}</div>` : ""}`) : ""}
   <a href="#/mcq/run?mode=practice&ids=${MCQ.filter((q) => q.std === s.code).map((q) => q.id).join(",")}&order=rand&t=1" class="press btn-primary w-full mt-2 ${MCQ.some((q) => q.std === s.code) ? "" : "hidden"}">${icon("list-checks", "w-4 h-4")}اختيارات هذا المعيار</a>`;
 };
 V.refOneBind = (id) => {
@@ -325,18 +326,18 @@ V.refOneBind = (id) => {
 };
 
 // ----- النقاش -----
-V.disc = () => `${h1("اسئلة النقاش", "من ملخصات الدكتور. فكر بالجواب ثم اكشفه")}
+V.disc = () => `${h1("أسئلة النقاش", "من ملخصات الدكتور. فكر بالجواب ثم اكشفه")}
   ${DISCUSSION.map((g) => `<div class="mb-5 anim-in"><div class="flex items-center gap-2 mb-2"><h2 class="font-display font-bold text-lg"><bdi>${g.std}</bdi></h2><span class="text-xs text-muted">${esc(g.src)}</span></div>
   <div class="grid gap-2.5">${g.items.map(([q, a, e]) => `<div class="glass rounded-3xl p-4 qa"><div class="font-medium leading-7">${esc(q)}</div>
-    <button class="press reveal mt-3 text-sm font-semibold text-brand-700 dark:text-brand-300 inline-flex items-center gap-1">${icon("eye", "w-4 h-4")}اظهر الجواب</button>
+    <button class="press reveal mt-3 text-sm font-semibold text-brand-700 dark:text-brand-300 inline-flex items-center gap-1">${icon("eye", "w-4 h-4")}أظهر الجواب</button>
     <div class="ans hidden mt-3 pt-3 border-t border-black/5 dark:border-white/10"><p class="leading-8 text-[15px]">${fmt(a)}</p><p class="text-sm mt-2 text-brand-700 dark:text-brand-300 leading-7"><b>ببساطة:</b> ${fmt(e)}</p></div></div>`).join("")}</div></div>`).join("")}`;
 V.discBind = () => $$(".qa .reveal").forEach((b) => b.addEventListener("click", () => { b.classList.add("hidden"); const a = $(".ans", b.parentElement); a.classList.remove("hidden"); a.classList.add("anim-in"); }));
 
-// ----- الفصل الاول -----
-V.ch1 = () => `${h1("الفصل الاول", "تطبيقات مبنية على امثلة الشرائح (ش 1-61). ليست اسئلة من الدكتور")}
+// ----- الفصل الأول -----
+V.ch1 = () => `${h1("الفصل الأول", "تطبيقات مبنية على أمثلة الشرائح (ش 1-61). ليست أسئلة من الدكتور")}
   <div class="grid gap-3">${CH1.map((x, i) => `<div class="glass rounded-3xl p-4 qa anim-in" style="animation-delay:${i * 0.03}s"><div class="flex items-center gap-2 mb-2"><span class="num">${i + 1}</span><span class="font-bold">${esc(x.t)}</span></div>
     <div class="leading-8 text-[15px]">${esc(x.q)}</div>
-    <button class="press reveal mt-3 text-sm font-semibold text-brand-700 dark:text-brand-300 inline-flex items-center gap-1">${icon("eye", "w-4 h-4")}اظهر الحل خطوة بخطوة</button>
+    <button class="press reveal mt-3 text-sm font-semibold text-brand-700 dark:text-brand-300 inline-flex items-center gap-1">${icon("eye", "w-4 h-4")}أظهر الحل خطوة بخطوة</button>
     <ol class="ans hidden mt-3 pt-3 border-t border-black/5 dark:border-white/10 grid gap-2">${x.a.map((s, k) => `<li class="flex gap-2 leading-7 text-[15px]"><span class="num sm">${k + 1}</span><span>${fmt(s)}</span></li>`).join("")}</ol></div>`).join("")}</div>`;
 V.ch1Bind = V.discBind;
 
@@ -349,7 +350,7 @@ V.cards = () => {
   if (DECK.i >= list.length) DECK.i = 0;
   const k = list[DECK.i], [f, b] = CARDS[k];
   const known = Object.values(S.cards).filter((v) => v === 1).length;
-  return `${h1("بطاقات سريعة", "اضغط للقلب، اسحب يمين او يسار")}
+  return `${h1("بطاقات سريعة", "اضغط للقلب، اسحب يمين أو يسار")}
   <div class="flex items-center justify-between mb-3 text-sm"><span class="text-muted ltr-num">${DECK.i + 1} / ${list.length}</span>
     <label class="inline-flex items-center gap-2"><span class="text-muted">غير المحفوظة فقط</span><input type="checkbox" id="only" class="toggle" ${DECK.only ? "checked" : ""}></label></div>
   <div class="mb-3">${bar(known, CARDS.length)}</div>
@@ -359,7 +360,7 @@ V.cards = () => {
   </div></div>
   <div class="grid grid-cols-2 gap-3 mt-5">
     <button id="c-no" class="press btn-ghost">${icon("rotate-ccw", "w-4 h-4")}راجعها</button>
-    <button id="c-yes" class="press btn-primary">${icon("check", "w-4 h-4")}اعرفها</button>
+    <button id="c-yes" class="press btn-primary">${icon("check", "w-4 h-4")}أعرفها</button>
   </div>`;
 };
 V.cardsBind = () => {
@@ -389,33 +390,33 @@ V.cardsBind = () => {
   wrap.addEventListener("pointerup", end); wrap.addEventListener("pointercancel", end);
 };
 
-// ----- الاخطاء المتكررة -----
-V.mist = () => `${h1("اخطاء متكررة", "عبارات يقع فيها الطلاب كثيرا، وصوابها")}
+// ----- الأخطاء المتكررة -----
+V.mist = () => `${h1("أخطاء متكررة", "عبارات يقع فيها الطلاب كثيرا، وصوابها")}
   ${MISTAKES.map((g, gi) => `<div class="mb-5 anim-in" style="animation-delay:${gi * 0.04}s"><h2 class="font-display font-bold text-lg mb-2">${esc(g.area)}</h2><div class="grid gap-2.5">
   ${g.items.map(([w, r]) => `<div class="glass rounded-3xl p-4"><div class="flex gap-2 items-start text-rose-600 dark:text-rose-300 leading-7">${icon("circle-x", "w-5 h-5 shrink-0 mt-1")}<span>${esc(w)}</span></div><div class="flex gap-2 items-start text-emerald-700 dark:text-emerald-300 leading-7 mt-2">${icon("circle-check", "w-5 h-5 shrink-0 mt-1")}<span>${esc(r)}</span></div></div>`).join("")}</div></div>`).join("")}`;
 
 // ----- طريقة المقالي -----
 V.method = () => `${backBtn("#/", "الرئيسية")}${h1(METHOD.title, "نفس اسلوب حلول الدكتور في ملف التمارين")}
   <div class="grid gap-3">${METHOD.steps.map(([t, d], i) => `<div class="glass rounded-3xl p-4 flex gap-3 anim-in" style="animation-delay:${i * 0.04}s"><span class="num lg">${i + 1}</span><div><div class="font-bold">${t}</div><div class="text-[15px] leading-7 text-ink/75 dark:text-white/75 mt-0.5">${esc(d)}</div></div></div>`).join("")}</div>
-  ${card(`<div class="font-bold mb-2">مثال سريع (التمرين الخامس)</div><p class="leading-8 text-[15px]"><b>حكم:</b> فاتورة الصيانة خطأ فترة سابقة. <b>سبب:</b> وصلت قبل اعتماد قوائم 2026. <b>قاعدة:</b> وفق IAS 8 يصحح الخطأ الجوهري رجعيا. <b>معالجة:</b> تعاد ارقام مقارنة 2026 او تعدل الارصدة الافتتاحية، ولا يحمل على 2027.</p>`, "mt-4")}`;
+  ${card(`<div class="font-bold mb-2">مثال سريع (التمرين الخامس)</div><p class="leading-8 text-[15px]"><b>حكم:</b> فاتورة الصيانة خطأ فترة سابقة. <b>سبب:</b> وصلت قبل اعتماد قوائم 2026. <b>قاعدة:</b> وفق IAS 8 يصحح الخطأ الجوهري رجعيا. <b>معالجة:</b> تعاد أرقام مقارنة 2026 أو تعدل الأرصدة الافتتاحية، ولا يحمل على 2027.</p>`, "mt-4")}`;
 
 // ----- المزيد -----
 V.more = () => `${h1("المزيد")}
   <div class="grid gap-3">${[
-    ["#/disc", "messages-square", "اسئلة النقاش", "من ملخصات الدكتور"],
-    ["#/ch1", "chart-pie", "الفصل الاول", "تطبيقات الشرائح خطوة بخطوة"],
+    ["#/disc", "messages-square", "أسئلة النقاش", "من ملخصات الدكتور"],
+    ["#/ch1", "chart-pie", "الفصل الأول", "تطبيقات الشرائح خطوة بخطوة"],
     ["#/cards", "layers", "بطاقات سريعة", `${CARDS.length} بطاقة`],
-    ["#/mist", "triangle-alert", "اخطاء متكررة", "صحح الفهم"],
+    ["#/mist", "triangle-alert", "أخطاء متكررة", "صحح الفهم"],
     ["#/method", "lightbulb", "طريقة حل المقالي", "سبع خطوات"],
-    ["#/afaq", "building-2", "حالة افق", "خمسة اسئلة"],
-    ["#/progress", "chart-column", "تقدمي", "الاحصائيات والتصفير"]
+    ["#/afaq", "building-2", "حالة أفق", "خمسة أسئلة"],
+    ["#/progress", "chart-column", "تقدمي", "الإحصائيات والتصفير"]
   ].map(([h, i, t, s]) => `<a href="${h}" class="press glass rounded-3xl p-4 flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-200 grid place-items-center">${icon(i)}</div><div class="flex-1"><div class="font-bold">${t}</div><div class="text-xs text-muted">${s}</div></div>${icon("chevron-left", "w-5 h-5 text-muted")}</a>`).join("")}</div>
-  <div class="text-center text-xs text-muted mt-8 leading-6">المصادر: ملف التمارين (نسخة 16 ديسمبر)، ملخصات الدكتور، ملخص الفصل الاول، نموذج حالة افق.<br>للمذاكرة الشخصية فقط.</div>`;
+  <div class="text-center text-xs text-muted mt-8 leading-6">المصادر: ملف التمارين (نسخة 16 ديسمبر)، ملخصات الدكتور، ملخص الفصل الأول، نموذج حالة أفق.<br>للمذاكرة فقط.</div>`;
 
 V.progress = () => {
   const rows = SECTIONS.map((s) => { const qs = MCQ.filter((q) => q.s === s.id); return [s, qs.filter((q) => S.mcq[q.id]?.last === true).length, qs.filter((q) => S.mcq[q.id]?.last === false).length, qs.length]; });
   return `${backBtn("#/more", "المزيد")}${h1("تقدمي", "محفوظ على هذا الجهاز فقط")}
-  ${card(`<div class="grid grid-cols-3 text-center gap-2"><div><div class="font-display text-3xl font-extrabold ltr-num">${answered()}</div><div class="text-xs text-muted">حليت</div></div><div><div class="font-display text-3xl font-extrabold text-emerald-600 ltr-num">${mastered()}</div><div class="text-xs text-muted">آخر محاولة صح</div></div><div><div class="font-display text-3xl font-extrabold text-rose-500 ltr-num">${mistakes().length}</div><div class="text-xs text-muted">اخطاء</div></div></div>`, "mb-4")}
+  ${card(`<div class="grid grid-cols-3 text-center gap-2"><div><div class="font-display text-3xl font-extrabold ltr-num">${answered()}</div><div class="text-xs text-muted">أجبت</div></div><div><div class="font-display text-3xl font-extrabold text-emerald-600 ltr-num">${mastered()}</div><div class="text-xs text-muted">آخر محاولة صح</div></div><div><div class="font-display text-3xl font-extrabold text-rose-500 ltr-num">${mistakes().length}</div><div class="text-xs text-muted">أخطاء</div></div></div>`, "mb-4")}
   <div class="grid gap-3 mb-6">${rows.map(([s, ok, bad, n]) => card(`<div class="flex justify-between mb-2"><span class="font-bold">${s.title}: ${s.std}</span><span class="text-sm ltr-num">${ok}/${n}</span></div>${bar(ok, n)}${bad ? `<div class="text-xs text-rose-500 mt-2">${bad} خطأ</div>` : ""}`)).join("")}</div>
   <button id="reset" class="press w-full rounded-2xl py-3 font-bold text-rose-600 bg-rose-50 dark:bg-rose-900/20">${icon("trash-2", "w-4 h-4 inline")} تصفير كل التقدم</button>`;
 };
