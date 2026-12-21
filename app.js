@@ -251,7 +251,7 @@ function essayBody(id, store, item, opts) {
   </div>
   <button id="reveal" class="press btn-primary w-full mb-4 ${st.open ? "hidden" : ""}">${icon("eye", "w-4 h-4")}${opts.revealLabel}</button>
   <div id="sol" class="${st.open ? "" : "hidden"}">
-    ${card(`<div class="font-bold mb-3 flex items-center gap-2">${icon("file-check", "w-5 h-5 text-brand-600")}${opts.solLabel}</div>${opts.note ? `<div class="text-xs text-muted mb-3">${opts.note}</div>` : ""}<div class="grid gap-3">${item.ans.map((a) => `<div class="leading-8 text-[15px]">${a.split("\n").map((l) => `<div>${fmt(l)}</div>`).join("")}</div>`).join("")}</div>`, "mb-4")}
+    ${card(`<div class="font-bold mb-3 flex items-center gap-2">${icon("file-check", "w-5 h-5 text-brand-600")}${opts.solLabel}</div>${opts.note ? `<div class="text-xs text-muted mb-3">${opts.note}</div>` : ""}<div class="grid gap-3">${item.ans.map((a) => `<div class="leading-8 text-[15px]">${a.split("\n").map((l, j, arr) => opts.heads && j === 0 && arr.length > 1 ? `<div class="font-display font-extrabold text-[17px] text-brand-800 dark:text-brand-200 mb-1"><bdi>${fmt(l)}</bdi></div>` : `<div>${fmt(l)}</div>`).join("")}</div>`).join("")}</div>`, "mb-4")}
     ${card(`<div class="flex items-center justify-between mb-3"><div class="font-bold flex items-center gap-2">${icon("list-checks", "w-5 h-5 text-brand-600")}صحح نفسك</div><div class="font-display font-bold ltr-num" id="score">0/${item.check.length}</div></div>
       <div class="grid gap-2" id="checks">${item.check.map((c, i) => `<label class="check press"><input type="checkbox" data-i="${i}" ${st.checks?.[i] ? "checked" : ""}><span class="box">${icon("check", "w-3.5 h-3.5")}</span><span class="leading-7">${esc(c)}</span></label>`).join("")}</div>
       <button id="finish" class="press btn-primary w-full mt-4">${icon("flag", "w-4 h-4")}سجل النتيجة</button>`, "mb-4")}
@@ -282,13 +282,16 @@ V.afaq = () => `${h1("حالة مجموعة أفق", "خمسة أسئلة، اك
   <details class="glass rounded-3xl p-4 mb-3 anim-in"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("file-text", "w-5 h-5 text-brand-600")}نص الحالة</summary><div class="leading-8 mt-3 whitespace-pre-line text-[15px]">${esc(AFAQ.intro)}</div></details>
   <details class="glass rounded-3xl p-4 mb-3"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("map", "w-5 h-5 text-brand-600")}خريطة الحالة: كل مقترح ومعياره</summary>
     <div class="mt-3 overflow-x-auto"><table class="tbl"><thead><tr>${AFAQ.map[0].map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${AFAQ.map.slice(1).map((r) => `<tr>${r.map((c) => `<td><bdi>${esc(c)}</bdi></td>`).join("")}</tr>`).join("")}</tbody></table></div></details>
+  ${AFAQ.table ? `<details class="glass rounded-3xl p-4 mb-3"><summary class="font-bold cursor-pointer flex items-center gap-2">${icon("grid-2x2", "w-5 h-5 text-brand-600")}جدول الحل كاملا</summary>
+    <div class="text-xs text-muted mt-2">اسحب الجدول أفقيا، وعمود المسألة ثابت</div>
+    <div class="afaq-x mt-2"><table class="afaq-t"><thead><tr>${AFAQ.table[0].map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${AFAQ.table.slice(1).map((r) => `<tr>${r.map((c, j) => `<td>${c.split("\n").map((l) => `<div>${j === 0 ? `<bdi>${esc(l)}</bdi>` : fmt(l)}</div>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>` : ""}
 
   <div class="grid gap-3">${AFAQ.qs.map((q, i) => essayCard({ n: q.n, title: q.t, std: "", check: q.check }, S.afaq["q" + i], `#/afaq/${i}`)).join("")}</div>`;
 V.afaqOne = (i) => {
   const q = AFAQ.qs[i];
   return `${backBtn("#/afaq", "حالة أفق")}${h1(`${q.n}: ${q.t}`)}
   <details class="glass rounded-3xl p-4 mb-3"><summary class="font-semibold cursor-pointer text-sm">نص الحالة</summary><div class="leading-8 mt-3 whitespace-pre-line text-[15px]">${esc(AFAQ.intro)}</div></details>
-  ${essayBody("q" + i, S.afaq, q, { revealLabel: "أظهر الحل المقترح", solLabel: "الحل المقترح", note: "حل مختصر مراجع على مصادر المقرر، وليس حلا رسميا من الدكتور" })}
+  ${essayBody("q" + i, S.afaq, q, { revealLabel: "أظهر الحل المقترح", solLabel: "الحل المقترح", heads: true, note: "حل مختصر مراجع على مصادر المقرر، وليس حلا رسميا من الدكتور" })}
   <div class="flex gap-2">${i > 0 ? `<a href="#/afaq/${i - 1}" class="press btn-ghost flex-1">${icon("chevron-right", "w-4 h-4")}السابق</a>` : ""}${i < AFAQ.qs.length - 1 ? `<a href="#/afaq/${i + 1}" class="press btn-ghost flex-1">التالي${icon("chevron-left", "w-4 h-4")}</a>` : ""}</div>`;
 };
 V.afaqOneBind = (i) => essayBind("q" + i, S.afaq, AFAQ.qs[i]);
